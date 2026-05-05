@@ -7,44 +7,124 @@ Um sistema simples de controle financeiro pessoal. O usuário registra receitas 
 
 Nada de autenticação, nada de complexidade desnecessária. O foco é ver como você organiza o código e resolve problemas básicos do dia a dia de desenvolvimento.
 
+---
 
-A API precisa ter os seguintes endpoints:
+## Tecnologias Utilizadas
 
-Método -	Rota -	O que faz-
+### Back-end
+- Java 21
+- Spring Boot 4.0.6
+- Spring Data JPA
+- H2 Database (em memória)
+- Maven
+- Lombok
+- Validation (Jakarta Validation)
 
-GET -	/transactions 	- Lista todas as transações
+### Front-end
+- React 19
+- TypeScript
+- Vite
+- CSS puro
 
-POST -	/transactions 	- Cria uma nova transação
+---
 
-DELETE- /transactions/:id -	Remove uma transação
+## Como rodar
 
-GET - /summary - Retorna o saldo (receitas - despesas)
+Siga os passos abaixo para colocar a aplicação em funcionamento localmente.
 
-Cada transação deve ter:
+### Pré-requisitos
 
-    id — gerado pelo back-end
-    title — descrição
-    amount — valor (positivo = receita, negativo = despesa)
-    category — categoria livre (ex: alimentação, salário)
-    createdAt — data de criação
+- [Java Development Kit (JDK) 21](https://adoptium.net/) ou superior
+- [Node.js](https://nodejs.org/) versão 18 ou superior
+- [npm](https://www.npmjs.com/) (geralmente vem com o Node.js)
+- Git (opcional, para clonar o repositório)
 
-Os dados podem ficar em memória, num array mesmo. Banco de dados não é obrigatório.
+### Passo 1: Clonar o repositório (se ainda não tiver feito)
 
-Valide os campos no POST. Se chegar algo incompleto, retorne um erro com mensagem clara.
-Front-end — Next.js + React + TypeScript
+```bash
+git clone <url-do-repositorio>
+cd java-12
+```
 
-A tela principal precisa mostrar:
+### Passo 2: Configurar e iniciar o Back-end
 
-    Três cards: total de receitas, total de despesas e saldo atual
-    Lista ou tabela com as transações cadastradas
-    Botão para abrir o formulário de nova transação
-    Opção de excluir cada transação
+O back-end é uma aplicação Spring Boot que roda na porta 3333.
 
-O formulário de cadastro precisa ter:
+```bash
+# Acesse a pasta do servidor
+cd controle-financeiro-server
 
-    Título
-    Valor
-    Tipo: receita ou despesa
-    Categoria
+# Instale as dependências (se for a primeira vez)
+# O Maven Wrapper já está incluído no projeto
+./mvnw clean install
 
-Consuma a API que você criou no back-end.
+# Inicie a aplicação
+./mvnw spring-boot:run
+```
+
+O back-end estará disponível em: http://localhost:3333
+
+Você pode testar a API diretamente:
+- GET http://localhost:3333/transactions (lista transações)
+- GET http://localhost:3333/summary (obtém o saldo)
+- Acesse o H2 Console em http://localhost:3333/h2-console (JDBC URL: jdbc:h2:mem:testdb)
+
+### Passo 3: Configurar e iniciar o Front-end
+
+O front-end é uma aplicação Vite + React que roda na porta 3000.
+
+```bash
+# Em um novo terminal, acesse a pasta do web (a partir da raiz do projeto)
+cd controle-financeiro-web
+
+# Instale as dependências
+npm install
+
+# Inicie o servidor de desenvolvimento
+npm run dev
+```
+
+O front-end estará disponível em: http://localhost:3000
+
+### Passo 4: Usar a aplicação
+
+Acesse http://localhost:3000 no seu navegador. Você verá:
+
+1. Três cards mostrando: total de receitas, total de despesas e saldo atual
+2. Uma lista vazia de transações (inicialmente)
+3. Um botão "+ Nova Transação" para abrir o formulário
+4. No formulário, preencha:
+   - Título (obrigatório)
+   - Valor (obrigatório, positivo)
+   - Tipo: Receita ou Despesa
+   - Categoria (obrigatória)
+5. Clique em "Salvar" para adicionar a transação
+6. Use o botão "Excluir" ao lado de cada transação para removê-la
+
+### Observações importantes
+
+- **Dados em memória**: O aplicativo usa um banco de dados H2 em memória, o que significa que todos os dados serão perdidos quando o servidor for reiniciado. Isso está de acordo com os requisitos do teste.
+- **Portas**: 
+  - Back-end: 3333 (configurado em `controle-financeiro-server/src/main/resources/application.properties`)
+  - Front-end: 3000 (configurado em `controle-financeiro-web/vite.config.ts`)
+- **CORS**: O back-end está configurado para aceitar requisições de `http://localhost:3000` (veja a anotação `@CrossOrigin` em `transactionController.java`)
+- **Validação**: O back-end valida os campos obrigatórios (título, valor, categoria) usando Jakarta Validation. O front-end também tem validação básica de campos obrigatórios.
+
+### Para parar a aplicação
+
+- Back-end: Pressione `Ctrl+C` no terminal onde está rodando `./mvnw spring-boot:run`
+- Front-end: Pressione `Ctrl+C` no terminal onde está rodando `npm run dev`
+
+### Testes
+
+O back-end inclui testes unitários para todas as camadas (Controller, Service, Repository). Para executá-los:
+
+```bash
+# Na pasta do back-end
+./mvnw test
+```
+
+O front-end atualmente não inclui testes automatizados, mas você poderia adicionar usando Jest ou Vitest se desejar expandir o projeto.
+
+---
+*Instruções atualizadas em: 05/05/2026*
